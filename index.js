@@ -152,15 +152,14 @@ const sourceList = {
       });
 
       // Отправляем сообщение в MAIN_GROUP с учетом ветки
-      await client.sendMessage(MAIN_GROUP, {
+      const mainGroupMsg = await client.sendMessage(MAIN_GROUP, {
         message: `*[Узнать контакт](https://t.me/c/2315152255/${baseMsg.id})*`,
         file: media.photo, // Используем медиа фото из пересланного сообщения
         parseMode: "md2",
         replyTo: replyToId,
       });
 
-      console.log(`Получено сообщение с фото: ${message.id}`);
-      console.log(`Категория найдена: ${category}`);
+      console.log(`Отправлено сообщение в MAIN_GROUP с ID: ${mainGroupMsg.id}`);
       console.log(`Сообщение отправлено в BASE_CHANNEL: ${baseMsg.id}`);
 
       await sleep(1000);
