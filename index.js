@@ -134,7 +134,7 @@ const sourceList = {
 
       // Отправляем сообщение в MAIN_GROUP с учетом ветки
       await client.sendMessage(MAIN_GROUP, {
-        message: `*[Узнать контакт](${baseChannelLink}/${baseMsg.id})*`,
+        message: `*[Узнать контакт](https://t.me/c/2315152255/${baseMsg.id})*`,
         file: message.media.photo,
         parseMode: "md2",
         replyTo: replyToId,
