@@ -1,0 +1,19 @@
+{
+  "name": "tg-bot",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@mtproto/core": "^6.3.0",
+    "axios": "^1.7.9",
+    "input": "^1.0.1",
+    "sleep-promise": "^9.1.0",
+    "telegram": "^2.26.8"
+  }
+}

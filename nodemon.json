@@ -1,0 +1,3 @@
+{
+  "ignore": ["sentMessages.json", "counter.json"]
+}
