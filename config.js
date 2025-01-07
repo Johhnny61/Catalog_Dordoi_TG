@@ -3,7 +3,7 @@ module.exports = {
   apiHash: "df5f151c7883eb9b149718ade9053d8b", // Ваш API Hash
   stringSession:
     "1AgAOMTQ5LjE1NC4xNjcuNDEBuwiSdij06aY0MNN5DolYnNuKYBgDb5eQ36bqt79NgbVj95HEnq8rS6f7BmXSVNGuvTkPeYIQKNnepSHc1PynW+QYcGOEEKKGYo4X6+htQqjteFX6T+i2APvpVCx+kZ76LtzMcBwBHxU3452vE1Jm+/2OJW2eFn376gEyWqReBits3iioN6up3O5cNxSRRDOlvTHzVinne0P6LX4RmuU55GIX8ANuyHFsZ2CxYjKYLi8KAs7E18yM3aVOT7E9dMCt+XoU2+AjawVuP4ln6CoIEsXxN/Us65x/aw/ytqTeyPSw7ksxYwo4izb3A3k8vDnzqmT/KGynjbQsWQErKhbyOT4=", // Ваш StringSession (если есть)
-  BASE_CHANNEL: "@dordoi_bd", // Канал для базы данных
+  BASE_CHANNEL: -1002315152255, // Канал для базы данных
   MAIN_GROUP: "@dordoi_catalog", // Группа с разделами
   SOURCE_LIST_WOMEN: [
     "https://t.me/dordoi_test_channel",
