@@ -6,7 +6,6 @@ module.exports = {
   BASE_CHANNEL: -1002315152255, // Канал для базы данных
   MAIN_GROUP: "@dordoi_catalog", // Группа с разделами
   SOURCE_LIST_WOMEN: [
-    "https://t.me/dordoi_test_channel",
     "https://t.me/milan_dordoy",
     "https://t.me/sofico_collection",
     "https://t.me/izibrando",

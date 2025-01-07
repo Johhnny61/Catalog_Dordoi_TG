@@ -68,8 +68,29 @@ const sourceList = {
     try {
       const message = event.message;
 
-      if (!message || !message.media || !message.media.photo) {
+      // Проверяем, есть ли медиа или пересланное сообщение
+      if (!message || (!message.media && !message.forward_from)) {
         return;
+      }
+
+      let media = message.media;
+
+      // Если сообщение переслано, получаем оригинальное сообщение
+      if (message.forward_from) {
+        const originalMessage = message.forward_from;
+        if (
+          originalMessage &&
+          originalMessage.media &&
+          originalMessage.media.photo
+        ) {
+          media = originalMessage.media; // используем фото из пересланного сообщения
+        } else {
+          return; // Если в пересланном сообщении нет фото, пропускаем
+        }
+      }
+
+      if (!media || !media.photo) {
+        return; // Если нет фото, пропускаем
       }
 
       let chat;
@@ -121,21 +142,19 @@ const sourceList = {
         return;
       }
 
-      const baseChannelLink = `https://t.me/${BASE_CHANNEL.replace("@", "")}`;
-
       // Отправляем фото в BASE_CHANNEL
       const baseMsg = await client.sendMessage(BASE_CHANNEL, {
         message:
           `*[Перейти к посту](${postLink})*\n\n` +
           `*[Войти в группу](${sourceGroupLink})*`,
-        file: message.media.photo,
+        file: media.photo, // Используем медиа фото из пересланного сообщения
         parseMode: "md2",
       });
 
       // Отправляем сообщение в MAIN_GROUP с учетом ветки
       await client.sendMessage(MAIN_GROUP, {
         message: `*[Узнать контакт](https://t.me/c/2315152255/${baseMsg.id})*`,
-        file: message.media.photo,
+        file: media.photo, // Используем медиа фото из пересланного сообщения
         parseMode: "md2",
         replyTo: replyToId,
       });
