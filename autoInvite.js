@@ -3,25 +3,25 @@ const { StringSession } = require("telegram/sessions");
 const input = require("input"); // npm i input
 const config = require("./config"); // Импортируем переменные из config.js
 const { Api } = require("telegram");
-
-// Создаём список всех ссылок, объединяя их из config
 const list = [
-  ...config.SOURCE_LIST_MAN,
-  ...config.SOURCE_LIST_KIDS,
-  ...config.SOURCE_LIST_NELEKVIDY,
-  ...config.SOURCE_LIST_BAGS,
-  ...config.SOURCE_LIST_SHOES,
-  ...config.SOURCE_LIST_SOCKS,
-  ...config.SOURCE_LIST_FABRICS,
-  ...config.SOURCE_LIST_OUTERWEAR,
-  ...config.SOURCE_LIST_PLUS_SIZES,
-  ...config.SOURCE_LIST_HEADWEAR,
-  ...config.SOURCE_LIST_WOMEN,
-  ...config.SOURCE_LIST_HOMEWEAR,
-  ...config.SOURCE_LIST_DRESSY_CLOTHING,
-  ...config.SOURCE_LIST_UNDERWEAR,
+  "https://t.me/diannnaamir",
+  "https://t.me/Kumush_brand_dordoi",
+  "https://t.me/modanew_optom",
+  "https://t.me/dordoidjinsa",
+  "https://t.me/aitmyrzaevaa",
+  "https://t.me/design_by_korea",
+  "https://t.me/diana_style_s",
+  "https://t.me/mirbek_dordoi",
+  "https://t.me/sagu_collection",
+  "https://t.me/kurtkidordoi",
+  "https://t.me/miss_lemonnnn",
+  "https://t.me/koshelki143",
+  "https://t.me/gulnazSumka",
+  "https://t.me/mir_chasov_bishkek312",
+  "https://t.me/luxury_bags_erkinai",
+  "https://t.me/Andrei0456",
+  "https://t.me/yXtODeRHFu04OWRi",
 ];
-
 const { apiId, apiHash, stringSession } = config; // Получаем данные из config
 const stringSessionInstance = new StringSession(stringSession || ""); // Сессия Telegram
 
@@ -55,16 +55,15 @@ function sleep(ms) {
             channel: list[i],
           })
         );
-        console.log("Добавлен: ", list[i]);
+        console.log("Added: ", list[i]);
 
-        // Задержка 5000 мс (5 секунд)
+        // Задержка 900 мс
         await sleep(5000);
       } catch (error) {
-        console.log("Не удалось добавить: ", error);
+        console.log("not added: ", error);
       }
     }
   }
-
   await run();
   // Завершаем работу
   console.log("Работа завершена.");

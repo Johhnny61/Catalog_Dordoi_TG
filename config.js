@@ -79,6 +79,16 @@ module.exports = {
     "https://t.me/Dordoi1",
     "https://t.me/jurogum_vogue",
     "https://t.me/ALIIN_C",
+    "https://t.me/DiStylefash",
+    "https://t.me/miss_lemonnnn",
+    "https://t.me/sagu_collection",
+    "https://t.me/diana_style_s",
+    "https://t.me/design_by_korea",
+    "https://t.me/aitmyrzaevaa",
+    "https://t.me/dordoidjinsa",
+    "https://t.me/modanew_optom",
+    "https://t.me/Kumush_brand_dordoi",
+    "https://t.me/diannnaamir",
   ],
   SOURCE_LIST_MAN: ["https://t.me/optomdordoioljo"],
   SOURCE_LIST_KIDS: [
@@ -106,7 +116,15 @@ module.exports = {
     "https://t.me/dordoi_illiquid",
     "https://t.me/final_sale",
   ],
-  SOURCE_LIST_BAGS: ["https://t.me/luxury_bags_erkinai"],
+  SOURCE_LIST_BAGS: [
+    "https://t.me/luxury_bags_erkinai",
+    "https://t.me/yXtODeRHFu04OWRi",
+    "https://t.me/Andrei0456",
+    "https://t.me/yXtODeRHFu04OWRi",
+    "https://t.me/gulnazSumka",
+    "https://t.me/mir_chasov_bishkek312",
+    "https://t.me/koshelki143",
+  ],
   SOURCE_LIST_SHOES: ["https://t.me/Anjurkids"],
   SOURCE_LIST_SOCKS: ["https://t.me/dordoioptom47"],
   SOURCE_LIST_FABRICS: [
@@ -116,17 +134,24 @@ module.exports = {
   SOURCE_LIST_OUTERWEAR: [
     "https://t.me/dordoi_kurtki",
     "https://t.me/adel_brand",
+    "https://t.me/saficollection01",
+    "https://t.me/kurtkidordoi",
+    "https://t.me/mirbek_dordoi",
   ],
-  SOURCE_LIST_PLUS_SIZES: ["https://t.me/bolwoirazmer"],
+  SOURCE_LIST_PLUS_SIZES: [
+    "https://t.me/Mirai920",
+    "https://t.me/bolwoirazmer",
+    "https://t.me/maxsaule",
+    "https://t.me/nar_brand",
+  ],
   SOURCE_LIST_HEADWEAR: [
     "https://t.me/rayyan_collection_official",
     "https://t.me/alif_collection_1152",
     "https://t.me/platki_rabiaa",
+    "https://t.me/brendibishkek",
   ],
   SOURCE_LIST_HOMEWEAR: ["https://t.me/halaty_pijamy"],
-  SOURCE_LIST_DRESSY_CLOTHING: [
-    // Добавьте ссылки
-  ],
+  SOURCE_LIST_DRESSY_CLOTHING: [],
   SOURCE_LIST_UNDERWEAR: [
     "https://t.me/nijneebeleaish",
     "https://t.me/kerben5",
@@ -134,5 +159,9 @@ module.exports = {
     "https://t.me/mir_belya_bishkek",
     "https://t.me/baykar_donella_312",
     "https://t.me/dordoy_ni",
+    "https://t.me/MiLedi_belie_optom",
+    "https://t.me/asdem_optom",
+    "https://t.me/mirbellya",
+    "https://t.me/lannymodee",
   ],
 };
