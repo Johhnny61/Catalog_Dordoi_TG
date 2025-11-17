@@ -53,7 +53,6 @@ module.exports = {
     "https://t.me/meryco23",
     "https://t.me/donibrand",
     "https://t.me/mirbleska34",
-    "https://t.me/brendibishkek",
     "https://t.me/teztextile_chat",
     "https://t.me/alkanvostok3132",
     "https://t.me/tolkunayyy",
