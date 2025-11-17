@@ -1,11 +1,45 @@
+require("dotenv").config();
+
+const REQUIRED_ENV = [
+  "TELEGRAM_API_ID",
+  "TELEGRAM_API_HASH",
+  "TELEGRAM_STRING_SESSION",
+  "TELEGRAM_BASE_CHANNEL",
+  "TELEGRAM_MAIN_GROUP",
+];
+
+for (const envName of REQUIRED_ENV) {
+  if (!process.env[envName]) {
+    throw new Error(`Env переменная ${envName} не задана`);
+  }
+}
+
+const apiId = Number(process.env.TELEGRAM_API_ID);
+if (Number.isNaN(apiId)) {
+  throw new Error("TELEGRAM_API_ID должно быть числом");
+}
+
+const baseChannel = Number(process.env.TELEGRAM_BASE_CHANNEL);
+if (Number.isNaN(baseChannel)) {
+  throw new Error("TELEGRAM_BASE_CHANNEL должно быть числом (например, -100...)");
+}
+
+const mediaGroupDebounce = Number(process.env.MEDIA_GROUP_DEBOUNCE_MS || 1500);
+if (Number.isNaN(mediaGroupDebounce)) {
+  throw new Error("MEDIA_GROUP_DEBOUNCE_MS должно быть числом");
+}
+
 module.exports = {
-  apiId: 20695999, // Ваш API ID
-  apiHash: "df5f151c7883eb9b149718ade9053d8b", // Ваш API Hash
-  stringSession:
-    "1AgAOMTQ5LjE1NC4xNjcuNDEBuwiSdij06aY0MNN5DolYnNuKYBgDb5eQ36bqt79NgbVj95HEnq8rS6f7BmXSVNGuvTkPeYIQKNnepSHc1PynW+QYcGOEEKKGYo4X6+htQqjteFX6T+i2APvpVCx+kZ76LtzMcBwBHxU3452vE1Jm+/2OJW2eFn376gEyWqReBits3iioN6up3O5cNxSRRDOlvTHzVinne0P6LX4RmuU55GIX8ANuyHFsZ2CxYjKYLi8KAs7E18yM3aVOT7E9dMCt+XoU2+AjawVuP4ln6CoIEsXxN/Us65x/aw/ytqTeyPSw7ksxYwo4izb3A3k8vDnzqmT/KGynjbQsWQErKhbyOT4=", // Ваш StringSession (если есть)
-  BASE_CHANNEL: -1002315152255, // Канал для базы данных
-  MAIN_GROUP: "@dordoi_catalog", // Группа с разделами
+  apiId,
+  apiHash: process.env.TELEGRAM_API_HASH,
+  stringSession: process.env.TELEGRAM_STRING_SESSION,
+  BASE_CHANNEL: baseChannel,
+  MAIN_GROUP: process.env.TELEGRAM_MAIN_GROUP,
+  CONNECT_TO_SOURCES_ON_START:
+    process.env.CONNECT_TO_SOURCES_ON_START === "true",
+  MEDIA_GROUP_DEBOUNCE_MS: mediaGroupDebounce,
   SOURCE_LIST_WOMEN: [
+    "https://t.me/test_catalog_dordoi",
     "https://t.me/milan_dordoy",
     "https://t.me/sofico_collection",
     "https://t.me/izibrando",

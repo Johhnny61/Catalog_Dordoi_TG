@@ -12,6 +12,7 @@
   "dependencies": {
     "@mtproto/core": "^6.3.0",
     "axios": "^1.7.9",
+    "dotenv": "^17.2.3",
     "input": "^1.0.1",
     "sleep-promise": "^9.1.0",
     "telegram": "^2.26.8"

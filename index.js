@@ -3,15 +3,21 @@ const { StringSession } = require("telegram/sessions");
 const input = require("input"); // npm i input
 const config = require("./config");
 
-const { apiId, apiHash, stringSession, BASE_CHANNEL, MAIN_GROUP } = config;
+const {
+  apiId,
+  apiHash,
+  stringSession,
+  BASE_CHANNEL,
+  MAIN_GROUP,
+  CONNECT_TO_SOURCES_ON_START = false,
+  MEDIA_GROUP_DEBOUNCE_MS = 1500,
+} = config;
 const stringSessionInstance = new StringSession(stringSession || "");
 
-// Функция для паузы
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// Категории и их ветки
 const categories = {
   "Мужская одежда": 1171,
   "Детская одежда": 4,
@@ -29,7 +35,6 @@ const categories = {
   "Нижнее белье": 2288,
 };
 
-// Источники для каждой категории
 const sourceList = {
   "Мужская одежда": config.SOURCE_LIST_MAN,
   "Детская одежда": config.SOURCE_LIST_KIDS,
@@ -47,6 +52,11 @@ const sourceList = {
   "Нижнее белье": config.SOURCE_LIST_UNDERWEAR,
 };
 
+const usernameToCategoryMap = buildUsernameCategoryMap(sourceList);
+const mediaGroupBuffers = new Map();
+const baseChannelDiscussionId = getInternalId(BASE_CHANNEL);
+const baseChannelDiscussionLinkPrefix = `https://t.me/c/${baseChannelDiscussionId}`;
+
 (async () => {
   console.log("Запуск Telegram-клиента...");
   const client = new TelegramClient(stringSessionInstance, apiId, apiHash, {
@@ -63,123 +73,271 @@ const sourceList = {
   console.log("Клиент подключен.");
   console.log("Сессия сохранена:", client.session.save());
 
-  // Обработка нового сообщения
   client.addEventHandler(async event => {
     try {
       const message = event.message;
-
-      // Проверяем, есть ли медиа или пересланное сообщение
-      if (!message || (!message.media && !message.forward_from)) {
+      if (!message) {
         return;
       }
 
-      let media = message.media;
-
-      // Если сообщение переслано, получаем оригинальное сообщение
-      if (message.forward_from) {
-        const originalMessage = message.forward_from;
-        if (
-          originalMessage &&
-          originalMessage.media &&
-          originalMessage.media.photo
-        ) {
-          media = originalMessage.media; // используем фото из пересланного сообщения
-        } else {
-          return; // Если в пересланном сообщении нет фото, пропускаем
-        }
-      }
-
-      if (!media || !media.photo) {
-        return; // Если нет фото, пропускаем
-      }
-
-      let chat;
-      if (message.chat) {
-        chat = message.chat;
-      } else if (message.peerId) {
-        try {
-          chat = await client.getEntity(message.peerId);
-        } catch (err) {
-          return;
-        }
-      }
-
-      if (!chat) {
+      if (message.groupedId) {
+        handleGroupedMessage(client, message);
         return;
       }
 
-      const postLink = `https://t.me/c/${chat.id}/${message.id}`;
-      const sourceGroupLink = chat.username
-        ? `https://t.me/${chat.username}`
-        : `https://t.me/c/${chat.id}`;
-
-      // Преобразуем chat.id в число
-      const chatIdNum = Number(chat.id);
-
-      // Нормализуем ссылки в sourceList, убираем https://t.me/
-      const normalizedSourceList = Object.fromEntries(
-        Object.entries(sourceList).map(([category, sources]) => [
-          category,
-          sources.map(source => source.replace("https://t.me/", "")),
-        ])
-      );
-
-      // Определяем категорию по источнику
-      let category = null;
-      for (const [cat, sources] of Object.entries(normalizedSourceList)) {
-        if (sources.includes(chat.username)) {
-          category = cat;
-          break;
-        }
-      }
-
-      if (!category) {
-        return;
-      }
-
-      const replyToId = categories[category];
-      if (!replyToId) {
-        return;
-      }
-
-      // Отправляем фото в BASE_CHANNEL
-      const baseMsg = await client.sendMessage(BASE_CHANNEL, {
-        message:
-          `*[Перейти к посту](${postLink})*\n\n` +
-          `*[Войти в группу](${sourceGroupLink})*`,
-        file: media.photo, // Используем медиа фото из пересланного сообщения
-        parseMode: "md2",
-      });
-
-      // Отправляем сообщение в MAIN_GROUP с учетом ветки
-      const mainGroupMsg = await client.sendMessage(MAIN_GROUP, {
-        message: `*[Узнать контакт](https://t.me/c/2315152255/${baseMsg.id})*`,
-        file: media.photo, // Используем медиа фото из пересланного сообщения
-        parseMode: "md2",
-        replyTo: replyToId,
-      });
-
-      console.log(`Отправлено сообщение в MAIN_GROUP с ID: ${mainGroupMsg.id}`);
-      console.log(`Сообщение отправлено в BASE_CHANNEL: ${baseMsg.id}`);
-
-      await sleep(1000);
+      await processMediaBatch(client, [message]);
     } catch (error) {
       console.error("Ошибка при обработке нового сообщения:", error);
     }
   });
 
   console.log("Подписываемся на новые сообщения...");
-  for (const [category, sources] of Object.entries(sourceList)) {
-    for (const source of sources) {
-      try {
-        const entity = await client.getEntity(source);
-        console.log(`Подключаемся к: ${source} (${category}, ${entity.id})`);
-        await sleep(900);
-      } catch (error) {
-        console.error(`Ошибка при подключении к источнику ${source}:`, error);
+  if (CONNECT_TO_SOURCES_ON_START) {
+    for (const [category, sources] of Object.entries(sourceList)) {
+      for (const source of sources) {
+        try {
+          const entity = await client.getEntity(source);
+          console.log(`Подключаемся к: ${source} (${category}, ${entity.id})`);
+          await sleep(900);
+        } catch (error) {
+          console.error(
+            `Ошибка при подключении к источнику ${source}:`,
+            error
+          );
+        }
       }
     }
+  } else {
+    console.log(
+      "Пропускаем ручное подключение к источникам (CONNECT_TO_SOURCES_ON_START = false)."
+    );
   }
 
   console.log("Скрипт запущен и отслеживает новые сообщения!");
 })();
+
+function buildUsernameCategoryMap(list) {
+  const map = new Map();
+  for (const [category, sources] of Object.entries(list)) {
+    sources.forEach(source => {
+      const normalized = normalizeSource(source);
+      if (normalized && !map.has(normalized)) {
+        map.set(normalized, category);
+      }
+    });
+  }
+  return map;
+}
+
+function normalizeSource(source = "") {
+  return source
+    .replace("https://t.me/", "")
+    .replace("@", "")
+    .replace(/\//g, "")
+    .toLowerCase();
+}
+
+function getInternalId(id) {
+  const stringId = String(id);
+  if (stringId.startsWith("-100")) {
+    return stringId.slice(4);
+  }
+  return stringId.replace("-", "");
+}
+
+function extractMediaFromMessage(message) {
+  if (!message) {
+    return null;
+  }
+
+  if (message.forward_from) {
+    const originalMessage = message.forward_from;
+    if (
+      originalMessage &&
+      originalMessage.media &&
+      originalMessage.media.photo
+    ) {
+      return originalMessage.media;
+    }
+  }
+
+  if (message.media && message.media.photo) {
+    return message.media;
+  }
+
+  return null;
+}
+
+async function resolveChat(client, message) {
+  if (message.chat) {
+    return message.chat;
+  }
+
+  if (message.peerId) {
+    try {
+      return await client.getEntity(message.peerId);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  return null;
+}
+
+function getCategoryForChat(chat) {
+  if (!chat || !chat.username) {
+    return null;
+  }
+
+  const normalized = normalizeSource(chat.username);
+  return usernameToCategoryMap.get(normalized) || null;
+}
+
+function buildPostLink(chat, messageId) {
+  if (!chat) {
+    return "";
+  }
+
+  if (chat.username) {
+    return `https://t.me/${chat.username}/${messageId}`;
+  }
+
+  return `https://t.me/c/${getInternalId(chat.id)}/${messageId}`;
+}
+
+function buildSourceLink(chat) {
+  if (!chat) {
+    return "";
+  }
+
+  return chat.username
+    ? `https://t.me/${chat.username}`
+    : `https://t.me/c/${getInternalId(chat.id)}`;
+}
+
+function normalizeFilesArray(files) {
+  if (!files.length) {
+    return null;
+  }
+
+  return files.length === 1 ? files[0] : files;
+}
+
+async function processMediaBatch(client, messages) {
+  if (!messages.length) {
+    return;
+  }
+
+  const uniqueMessages = Array.from(
+    new Map(messages.map(msg => [msg.id, msg])).values()
+  ).sort((a, b) => a.id - b.id);
+
+  const chat = await resolveChat(client, uniqueMessages[0]);
+  if (!chat) {
+    return;
+  }
+
+  const category = getCategoryForChat(chat);
+  if (!category) {
+    return;
+  }
+
+  const replyToId = categories[category];
+  if (!replyToId) {
+    return;
+  }
+
+  const mediaFiles = uniqueMessages
+    .map(msg => extractMediaFromMessage(msg))
+    .filter(media => media && media.photo)
+    .map(media => media.photo);
+
+  if (!mediaFiles.length) {
+    return;
+  }
+
+  const filesPayload = normalizeFilesArray(mediaFiles);
+  const postLink = buildPostLink(chat, uniqueMessages[0].id);
+  const sourceGroupLink = buildSourceLink(chat);
+
+  const baseMsg = await client.sendMessage(BASE_CHANNEL, {
+    message:
+      `*[Перейти к посту](${postLink})*\n\n` +
+      `*[Войти в группу](${sourceGroupLink})*`,
+    file: filesPayload,
+    parseMode: "md2",
+  });
+
+  const baseMsgId = Array.isArray(baseMsg) ? baseMsg[0].id : baseMsg.id;
+  const contactLink = `${baseChannelDiscussionLinkPrefix}/${baseMsgId}`;
+
+  const mainGroupMsg = await client.sendMessage(MAIN_GROUP, {
+    message: `*[Узнать контакт](${contactLink})*`,
+    file: filesPayload,
+    parseMode: "md2",
+    replyTo: replyToId,
+  });
+
+  const mainGroupMsgId = Array.isArray(mainGroupMsg)
+    ? mainGroupMsg[0].id
+    : mainGroupMsg.id;
+
+  console.log(`Отправлено сообщение в MAIN_GROUP с ID: ${mainGroupMsgId}`);
+  console.log(`Сообщение отправлено в BASE_CHANNEL: ${baseMsgId}`);
+
+  await sleep(1000);
+}
+
+function getPeerKey(message) {
+  if (message.chat && message.chat.id) {
+    return message.chat.id.toString();
+  }
+
+  const peerId = message.peerId;
+  if (!peerId) {
+    return null;
+  }
+
+  if ("channelId" in peerId) {
+    return `channel_${peerId.channelId.toString()}`;
+  }
+
+  if ("chatId" in peerId) {
+    return `chat_${peerId.chatId.toString()}`;
+  }
+
+  if ("userId" in peerId) {
+    return `user_${peerId.userId.toString()}`;
+  }
+
+  return null;
+}
+
+function handleGroupedMessage(client, message) {
+  const peerKey = getPeerKey(message);
+  if (!peerKey || !message.groupedId) {
+    processMediaBatch(client, [message]);
+    return;
+  }
+
+  const bufferKey = `${peerKey}_${message.groupedId.toString()}`;
+  let buffer = mediaGroupBuffers.get(bufferKey);
+
+  if (!buffer) {
+    buffer = { messages: [] };
+    mediaGroupBuffers.set(bufferKey, buffer);
+  }
+
+  buffer.messages.push(message);
+
+  if (buffer.timer) {
+    clearTimeout(buffer.timer);
+  }
+
+  buffer.timer = setTimeout(() => {
+    mediaGroupBuffers.delete(bufferKey);
+    processMediaBatch(client, buffer.messages).catch(error => {
+      console.error("Ошибка при обработке группы медиа:", error);
+    });
+  }, MEDIA_GROUP_DEBOUNCE_MS);
+}
